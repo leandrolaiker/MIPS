@@ -1,6 +1,6 @@
-# MIPS
+# MIPS - Proyecto final de Tecnicatura en Electrónica
 
-Monitor multisensor para Arduino Nano que mide temperatura, radiación UV y pulso/SpO2. Muestra los resultados en una pantalla OLED y los indica con un único LED RGB y un buzzer.
+Muñequera Inteligente Preventiva Señalizadora, mide temperatura, radiación UV y pulso/SpO2. Muestra los resultados en una pantalla OLED y los indica con un único LED RGB y un buzzer.
 
 ## Funcionamiento
 
@@ -99,8 +99,7 @@ MIPS/
 
 - No es un dispositivo médico. Los valores de temperatura, pulso y SpO2 no sirven para diagnóstico.
 - La SpO2 usa una aproximación lineal sin calibrar contra un oxímetro de referencia.
-- Los niveles UV son orientativos: se derivan de la irradiancia del ML8511, que no tiene ponderación eritemática, y no equivalen a un índice UV calibrado.
+- Los niveles UV son orientativos: la calibración se basó en estudios sobre el mismo hardware (ML8511) realizados en Los Angeles y Hong Kong.
 - El LM35 debería calibrarse contra un termómetro de referencia. Si la placa no se alimenta a 5 V, ajustar `VREF_MV`.
 - El LED RGB se maneja con salidas digitales, por lo que solo muestra los ocho colores básicos.
 - Requiere un Nano u otra placa con el pin analógico A7.
-- El código compila para ATmega328P. La versión revisada no se probó en hardware.
