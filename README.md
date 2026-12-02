@@ -2,7 +2,7 @@
 
 ## Proyecto Final - Tecnicatura en Electrónica
 
-El MIPS es un dispositivo wearable que monitorea signos vitales y condiciones ambientales, integrando un Arduino Nano con sensores de temperatura, radiación UV y pulsioximetría, y una dashboard web en Flask/MQTT para visualizar los datos en tiempo real.
+El MIPS es un dispositivo wearable que monitorea signos vitales, integrando un Arduino Nano con sensores de temperatura, radiación UV y pulsioximetría, y una dashboard web en Flask/MQTT para visualizar los datos en tiempo real.
 
 ---
 
