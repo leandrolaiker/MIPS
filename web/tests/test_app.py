@@ -38,12 +38,34 @@ class DashboardRouteTests(unittest.TestCase):
             app.broker_states["subscriber"] = "disconnected"
             app.broker_states["publisher"] = "disconnected"
             app.latest_reading = None
+            app.latest_reading_received_at = None
 
         response = app.app.test_client().get("/api/vitals")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()["broker_state"], "disconnected")
         self.assertFalse(response.get_json()["broker_connected"])
         self.assertIsNone(response.get_json()["data"])
+
+    def test_vitals_endpoint_keeps_last_reading_and_receipt_time_offline(self):
+        reading = {
+            "BPM": 72,
+            "Temperatura": 36.7,
+            "Indice UV": 2,
+            "SpO2": 98,
+            "timestamp": "2026-12-02T16:30:00Z",
+            "simulated": False,
+        }
+        received_at = "2026-12-02T16:30:01Z"
+        with app.state_lock:
+            app.broker_states["subscriber"] = "disconnected"
+            app.latest_reading = reading
+            app.latest_reading_received_at = received_at
+
+        response = app.app.test_client().get("/api/vitals")
+        payload = response.get_json()
+        self.assertFalse(payload["broker_connected"])
+        self.assertEqual(payload["data"], reading)
+        self.assertEqual(payload["reading_received_at"], received_at)
 
 
 if __name__ == "__main__":

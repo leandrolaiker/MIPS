@@ -71,6 +71,7 @@ stop_event = threading.Event()
 publisher_connected = threading.Event()
 broker_states = {"subscriber": "disconnected", "publisher": "disconnected"}
 latest_reading = None
+latest_reading_received_at = None
 services_started = False
 mqtt_clients = []
 publisher_thread = None
@@ -161,6 +162,7 @@ def get_vitals():
             "publisher_connected": broker_states["publisher"] == "connected",
             "simulator_enabled": SIMULATOR_ENABLED,
             "data": latest_reading.copy() if latest_reading else None,
+            "reading_received_at": latest_reading_received_at,
         })
 
 
@@ -203,7 +205,7 @@ def create_mqtt_client(role):
 
     if role == "subscriber":
         def on_message(client, userdata, message):
-            global latest_reading
+            global latest_reading, latest_reading_received_at
             try:
                 reading = normalize_reading(message.payload)
             except ValueError as error:
@@ -212,6 +214,7 @@ def create_mqtt_client(role):
 
             with state_lock:
                 latest_reading = reading
+                latest_reading_received_at = utc_timestamp()
 
         client.on_message = on_message
 

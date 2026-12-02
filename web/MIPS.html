@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="es" data-type="software" data-radius="soft" data-buttons="pill" data-motion>
+<html lang="es" data-type="software" data-radius="soft" data-buttons="pill" data-motion data-stale-after-ms="15000">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#ffffff">
-    <meta name="description" content="El monitor MIPS presenta las mediciones de la Muñequera inteligente preventiva señalizadora recibidas por MQTT.">
+    <meta name="theme-color" content="#effbf5">
+    <meta name="description" content="MIPS muestra en tiempo real frecuencia cardíaca, temperatura, índice UV y saturación de oxígeno.">
     <meta name="page-type" content="software">
     <meta name="site-kind" content="software">
-    <title>MIPS | Monitor de signos vitales</title>
+    <title>MIPS | Signos vitales</title>
     <link rel="icon" type="image/png" href="./static/mips-logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wdth,wght@85..100,400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./static/styles.css">
 </head>
 <body>
@@ -27,6 +27,10 @@
                         width="372"
                         height="171"
                     >
+                    <span class="brand-divider" aria-hidden="true"></span>
+                    <div class="brand-copy">
+                        <h1 class="brand-copy__title" id="overview-title">Signos vitales</h1>
+                    </div>
                 </div>
 
                 <div class="connection-status" data-state="connecting" role="status" aria-live="polite" aria-atomic="true">
@@ -40,33 +44,22 @@
         </header>
 
         <main class="main-content" id="main">
-            <section class="hero" data-enter aria-labelledby="overview-title">
+            <div class="hero" data-enter>
                 <div class="hero__copy">
-                    <p class="hero__eyebrow">MIPS · Muñequera inteligente preventiva señalizadora</p>
-                    <h1 id="overview-title">Monitor de signos vitales</h1>
-                    <p class="hero__description">Hola. Aquí tienes las lecturas que recibe tu MIPS y cómo se comparan con sus rangos de referencia.</p>
+                    <p class="hero__description">Tu salud, en tiempo real.</p>
                     <p class="reading-timestamp" id="readingTimestamp">Esperando la primera lectura.</p>
-                    <a class="primary-action" href="#mediciones">
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                            <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
-                        </svg>
-                        <span>Ver mediciones</span>
-                    </a>
                 </div>
-            </section>
+            </div>
 
             <section class="measurements" id="mediciones" aria-labelledby="measurements-title">
                 <div class="measurements__heading">
-                    <h2 class="measurements__title" id="measurements-title">Tus lecturas actuales</h2>
+                    <h2 class="measurements__title" id="measurements-title">Lecturas del dispositivo</h2>
                     <span class="measurements__refresh">Consulta cada segundo</span>
                 </div>
-                <aside class="reading-alert" id="readingAlert" role="status" aria-live="polite" aria-atomic="true" hidden>
-                    <span class="reading-alert__icon" aria-hidden="true">!</span>
-                    <div class="reading-alert__copy">
-                        <h3 class="reading-alert__title">Lecturas fuera del rango de referencia</h3>
-                        <p id="readingAlertMessage"></p>
-                    </div>
-                </aside>
+                <p class="reading-freshness is-empty" id="readingFreshness" role="status" aria-live="polite" aria-atomic="true">
+                    <span class="reading-freshness__dot" aria-hidden="true"></span>
+                    <span id="readingFreshnessText">Esperando la primera lectura.</span>
+                </p>
                 <div class="metrics-grid">
                     <article class="metric-card metric-card--heart" aria-labelledby="bpmLabel">
                         <div class="metric-card__header">
@@ -93,34 +86,39 @@
                             </button>
                         </div>
                         <div class="metric-card__reading">
-                            <p class="metric-value"><span id="bpm">—</span><span class="metric-unit">lpm</span></p>
+                            <p class="metric-value"><span id="bpm">--</span><span class="metric-unit">lpm</span></p>
                             <div class="metric-card__state">
                                 <span class="metric-card__state-label">Estado de lectura</span>
-                                <p class="metric-status is-empty" id="bpmStatus">Esperando lectura</p>
+                                <p class="metric-status is-empty" id="bpmStatus" role="status" aria-live="polite" aria-atomic="true">Sin lectura</p>
                             </div>
                         </div>
                         <div class="heartbeat" id="heartbeat" data-m-loop aria-hidden="true">
                             <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
-                                <path class="heartbeat__baseline" d="M0 60H1200"/>
                                 <defs>
                                     <path
                                         id="heartbeat-segment"
-                                        d="M0 60H80 C88 60 90 49 100 49 S114 60 122 60 H142 L150 60 164 24 180 96 196 48 210 60 H228 C240 60 246 49 258 49 S276 60 288 60 H320 L330 60 344 30 358 92 374 49 390 60 H430 C442 60 446 48 458 48 S476 60 488 60 H540 L550 60 564 28 578 94 592 50 600 60 H680 C688 60 690 49 700 49 S714 60 722 60 H742 L750 60 764 24 780 96 796 48 810 60 H828 C840 60 846 49 858 49 S876 60 888 60 H920 L930 60 944 30 958 92 974 49 990 60 H1030 C1042 60 1046 48 1058 48 S1076 60 1088 60 H1140 L1150 60 1164 28 1178 94 1192 50 1200 60"
+                                        d="M0 60H56 C70 60 75 48 87 48 S103 60 117 60 H143 L152 60 159 80 173 24 188 96 203 60 H233 C245 60 250 46 262 46 S277 60 290 60 H400 H456 C470 60 475 48 487 48 S503 60 517 60 H543 L552 60 559 80 573 24 588 96 603 60 H633 C645 60 650 46 662 46 S677 60 690 60 H800 H856 C870 60 875 48 887 48 S903 60 917 60 H943 L952 60 959 80 973 24 988 96 1003 60 H1033 C1045 60 1050 46 1062 46 S1077 60 1090 60 H1200"
                                         pathLength="1200"
                                     />
                                 </defs>
-                                <g class="heartbeat__static">
-                                    <use class="heartbeat__line" href="#heartbeat-segment"/>
-                                </g>
-                                <g class="heartbeat__track">
-                                    <use class="heartbeat__signal" href="#heartbeat-segment"/>
+                                <g transform="translate(0 22.8)">
+                                    <g transform="scale(1 0.62)">
+                                        <g class="heartbeat__track">
+                                            <use class="heartbeat__signal" href="#heartbeat-segment"/>
+                                        </g>
+                                        <circle class="heartbeat__dot" r="4">
+                                            <animateMotion dur="8s" repeatCount="indefinite">
+                                                <mpath href="#heartbeat-segment"/>
+                                            </animateMotion>
+                                        </circle>
+                                    </g>
                                 </g>
                             </svg>
                         </div>
                         <p class="metric-card__note">El trazo es decorativo; no representa una medición de ECG.</p>
                         <p class="metric-card__reference">
                             <span class="reference-icon" aria-hidden="true">i</span>
-                            <span>Referencia: 60–100 lpm</span>
+                            <span id="bpmReference">Referencia orientativa: 60–100 lpm</span>
                         </p>
                     </article>
 
@@ -135,12 +133,12 @@
                             <h3 id="tempLabel">Temperatura corporal</h3>
                         </div>
                         <div class="metric-card__reading">
-                            <p class="metric-value"><span id="tempValue">—</span><span class="metric-unit">°C</span></p>
-                            <p class="metric-status is-empty" id="tempStatus">Sin lectura</p>
+                            <p class="metric-value"><span id="tempValue">--</span><span class="metric-unit">°C</span></p>
+                            <p class="metric-status is-empty" id="tempStatus" role="status" aria-live="polite" aria-atomic="true">Sin lectura</p>
                         </div>
                         <p class="metric-card__reference">
                             <span class="reference-icon" aria-hidden="true">i</span>
-                            <span>Referencia: 35–42 °C</span>
+                            <span id="tempReference">Referencia orientativa: 35–42 °C</span>
                         </p>
                     </article>
 
@@ -155,15 +153,15 @@
                             <h3 id="uvLabel">Índice UV</h3>
                         </div>
                         <div class="metric-card__reading">
-                            <p class="metric-value"><span id="indiceUV">—</span></p>
-                            <p class="metric-status is-empty" id="uvTier">Sin lectura</p>
+                            <p class="metric-value"><span id="indiceUV">--</span></p>
+                            <p class="metric-status is-empty" id="uvTier" role="status" aria-live="polite" aria-atomic="true">Sin lectura</p>
                         </div>
                         <div class="uv-scale" role="img" aria-label="Escala de intensidad UV">
                             <span class="uv-scale__fill" id="uvProgress"></span>
                         </div>
                         <p class="metric-card__reference">
                             <span class="reference-icon" aria-hidden="true">i</span>
-                            <span>Se recomienda protección desde 3.</span>
+                            <span id="uvGuidance">Se recomienda protección desde 3.</span>
                         </p>
                     </article>
 
@@ -180,15 +178,15 @@
                         <div class="oxygen-reading">
                             <div class="spo2-meter" id="spo2Meter" role="img" aria-label="Saturación de oxígeno: sin lectura">
                                 <div class="spo2-meter__inner">
-                                    <span class="spo2-meter__value" id="spo2Value">—</span>
+                                    <span class="spo2-meter__value" id="spo2Value">--</span>
                                     <span class="spo2-meter__unit">%</span>
                                 </div>
                             </div>
-                            <p class="metric-status is-empty" id="spo2Status">Sin lectura</p>
+                            <p class="metric-status is-empty" id="spo2Status" role="status" aria-live="polite" aria-atomic="true">Sin lectura</p>
                         </div>
                         <p class="metric-card__reference">
                             <span class="reference-icon" aria-hidden="true">i</span>
-                            <span>Referencia: 95–100 %</span>
+                            <span id="spo2Reference">Referencia orientativa: 95–100 %</span>
                         </p>
                     </article>
                 </div>
@@ -209,6 +207,7 @@
         </main>
     </div>
 
+    <script src="./static/mips-config.js"></script>
     <script src="./static/script.js"></script>
 </body>
 </html>
