@@ -1,105 +1,166 @@
-# MIPS - Proyecto final de Tecnicatura en Electrónica
+# MIPS - Muñequera Inteligente Preventiva Señalizadora
 
-Muñequera Inteligente Preventiva Señalizadora, mide temperatura, radiación UV y pulso/SpO2. Muestra los resultados en una pantalla OLED y los indica con un único LED RGB y un buzzer.
+## Proyecto Final - Tecnicatura en Electrónica
 
-## Funcionamiento
+El MIPS es un dispositivo wearable que monitorea signos vitales y condiciones ambientales, integrando un Arduino Nano con sensores de temperatura, radiación UV y pulsioximetría, y una dashboard web en Flask/MQTT para visualizar los datos en tiempo real.
 
-El programa recorre tres pantallas de forma cíclica:
+---
 
-| Módulo | Duración | Sensor | Indicación |
-|---|---|---|---|
-| Temperatura | 7 s | LM35 | LED verde (normal), rojo (fiebre), azul (hipotermia) |
-| Radiación UV | 5 s | ML8511 | LED según el nivel; alarma sonora en niveles moderado o superior |
-| Pulsioxímetro | 15 s | MAX30102 | Frecuencia cardíaca y SpO2 en pantalla |
+## Visión General
 
-Las alarmas de temperatura y UV suenan mientras la condición persista. El pulsador las silencia hasta que cambie el estado.
+El proyecto consta de dos partes principales:
 
-### Niveles UV
+1. **Firmware (Arduino)**: Ejecuta en un Arduino Nano y gestiona los sensores, la pantalla OLED, el LED RGB, el buzzer y el botón. Recorre cíclicamente tres módulos:
+   - **Temperatura** (7 s): Mide con sensor LM35, indica verde/rojo/azul según el estado
+   - **Radiación UV** (5 s): Mide con sensor ML8511, indica niveles con colores y alarma sonora
+   - **Pulsioxímetro** (15 s): Mide frecuencia cardíaca y SpO2 con sensor MAX30102
 
-El nivel se obtiene de la irradiancia en mW/cm² (parte entera):
+2. **Dashboard Web (Flask)**: Recibe datos por MQTT y los muestra en una interfaz moderna con gráficos, indicadores de rango y estado de conexión.
 
-| Nivel | Texto | LED |
-|---|---|---|
-| 0–2 | BAJO | verde |
-| 3–5 | MODERADO | amarillo |
-| 6–7 | ALTO | amarillo |
-| 8–10 | MUY ALTO | rojo |
-| ≥ 11 | EXTREMO | magenta |
-
-### Pulsioxímetro
-
-Apoyar el dedo sobre el sensor sin presionar. Tras unos 3 s de arranque se muestran los valores. La frecuencia cardíaca se estima a partir de los cruces por cero descendentes de la señal infrarroja filtrada. La SpO2 se calcula con la relación de las componentes alternas de rojo e infrarrojo mediante una aproximación lineal.
+---
 
 ## Hardware
 
-- Arduino Nano (ATmega328P)
-- Sensor de temperatura LM35
-- Sensor UV ML8511
-- Módulo de pulsioximetría MAX30102 (se usa con la librería MAX30105)
-- Pantalla OLED 128x64 con controlador SH1106, por I2C
-- LED RGB de cátodo común
-- Buzzer pasivo
-- Pulsador
+| Componente | Descripción |
+|---|---|
+| Arduino Nano (ATmega328P) | Microcontrolador principal |
+| Sensor de temperatura LM35 | Mide temperatura corporal |
+| Sensor UV ML8511 | Mide radiación UV ambiental |
+| Módulo pulsioximetría MAX30102 | Mide frecuencia cardíaca y SpO2 |
+| Pantalla OLED 128x64 (SH1106, I2C) | Muestra lecturas y estados |
+| LED RGB (cátodo común) | Indica estados visualmente |
+| Buzzer pasivo | Alarmas sonoras |
+| Pulsador | Silencia alarmas temporalmente |
 
-## Conexiones
+### Conexiones Arduino
 
 | Función | Pin |
 |---|---|
-| Pulsador (a masa, `INPUT_PULLUP`) | D2 |
+| Pulsador (INPUT_PULLUP) | D2 |
 | Buzzer | D3 |
 | LED rojo | D9 |
 | LED azul | D10 |
 | LED verde | D11 |
 | LM35 (salida) | A7 |
 | ML8511 (salida) | A1 |
-| Pin 3,3 V de la placa (referencia del ML8511) | A0 |
-| OLED y MAX30102 (SDA / SCL) | A4 / A5 |
+| Referencia 3,3 V (ML8511) | A0 |
+| OLED y MAX30102 (SDA/SCL) | A4 / A5 |
 
-El ML8511 se alimenta con el pin de 3,3 V del Nano, que además se conecta a A0 para compensar variaciones de alimentación. Para un LED de ánodo común, intercambiar `LED_ENCENDIDO` y `LED_APAGADO` en `config.h`.
-
-## Librerías
-
-Instalables desde el gestor de librerías del IDE de Arduino:
-
+**Librerías necesarias** (instalar desde gestor de librerías Arduino):
 - **U8g2** (se usa `U8x8lib`)
 - **SparkFun MAX3010x Pulse and Proximity Sensor Library**
 
-## Compilación
+### Compilación y Carga
 
-Abrir `MIPS.ino` con el IDE de Arduino, seleccionar la placa *Arduino Nano* y subir el sketch. Con `arduino-cli`:
+Abrir `MIPS.ino` con el IDE de Arduino, seleccionar la placa *Arduino Nano* y subir el sketch.
 
-```
+O con `arduino-cli`:
+```bash
 arduino-cli compile --fqbn arduino:avr:nano MIPS
 ```
 
 Los archivos `.h` deben quedar en la misma carpeta que el `.ino`.
 
-## Configuración
+### Configuración
 
 | Constante | Archivo | Descripción |
 |---|---|---|
 | `TEMP_FIEBRE_C`, `TEMP_HIPOTERMIA_C` | `LM35.h` | Umbrales de alarma de temperatura |
 | `VREF_MV`, `TEMP_OFFSET_C` | `LM35.h` | Referencia analógica y corrección de calibración |
-| `DURACION_TEMP_MS`, `DURACION_UV_MS`, `DURACION_PULSO_MS` | `LM35.h`, `UV.h`, `PULSOX.h` | Tiempo de cada pantalla |
+| `DURACION_TEMP_MS`, `DURACION_UV_MS`, `DURACION_PULSO_MS` | Varios archivos | Tiempo de cada pantalla |
 | `LED_ENCENDIDO`, `LED_APAGADO` | `config.h` | Polaridad del LED RGB |
-| `BRILLO_LED`, `PROMEDIO_MUESTRAS`, `FRECUENCIA_MUESTREO` | `PULSOX.h` | Configuración del MAX30102 |
 
-## Estructura
+---
+
+## Dashboard Web
+
+La aplicación Flask recibe lecturas por MQTT y las muestra en tiempo real.
+
+### Instalación Local
+
+1. **Iniciar un broker MQTT** (ej. Mosquitto):
+   ```bash
+   mosquitto -v
+   ```
+
+2. **Instalar dependencias Python y ejecutar**:
+   ```bash
+   python3 -m pip install -r requirements.txt
+   python3 app.py
+   ```
+
+3. **Abrir** <http://127.0.0.1:5000>.
+
+### Variables de Entorno
+
+| Variable | Default | Propósito |
+|---|---|---|
+| `MQTT_HOST` | `127.0.0.1` | Hostname o IP del broker |
+| `MQTT_PORT` | `1883` | Puerto del broker |
+| `MQTT_TOPIC` | `monitor/vitals` | Tópico para publicar y suscribirse |
+| `MQTT_CLIENT_ID` | `mips-armwrap` | ID base del cliente MQTT |
+| `MQTT_USERNAME` | (opcional) | Usuario del broker |
+| `MQTT_PASSWORD` | (opcional) | Contraseña del broker |
+| `MQTT_PUBLISH_INTERVAL` | `2` | Intervalo del simulador (segundos) |
+| `SIMULATOR_ENABLED` | `true` | Desactivar con `false` para usar lecturas reales |
+| `FLASK_HOST` | `127.0.0.1` | Dirección Flask |
+| `FLASK_PORT` | `5000` | Puerto HTTP |
+
+### Uso con Mosquitto
+
+```bash
+# Con simulador activado (predeterminado)
+MQTT_HOST=192.168.1.20 MQTT_TOPIC=clinic/vitals python3 app.py
+
+# Sin simulador (solo suscriptor)
+SIMULATOR_ENABLED=false python3 app.py
+
+# Publicar una muestra manualmente
+SIMULATOR_ENABLED=false python3 app.py
+# En otra terminal:
+mosquitto_pub -h 127.0.0.1 -t monitor/vitals -m '{"BPM":72,"Temperatura":36.7,"Indice UV":3,"SpO2":98}'
+```
+
+### Endpoints API
+
+- `GET /` - Dashboard HTML
+- `GET /api/vitals` - JSON con los últimos datos y estado del broker
+
+---
+
+## Estructura del Proyecto
 
 ```
 MIPS/
-├── MIPS.ino     Inicialización y ciclo principal
-├── config.h     Pines, objetos compartidos, LED, pantalla y buzzer
-├── LM35.h       Medición de temperatura y alarma
-├── UV.h         Medición de radiación UV y alarma
-└── PULSOX.h     Frecuencia cardíaca y SpO2
+├── README.md              # Documentación unificada (este archivo)
+├── firmware/              # Código firmware Arduino
+│   ├── MIPS.ino           # Bucle principal e inicialización
+│   ├── config.h           # Pines, configuración LED/pantalla
+│   ├── LM35.h             # Sensor de temperatura y alarmas
+│   ├── UV.h               # Sensor de radiación UV y alarmas
+│   └── PULSOX.h           # Sensor pulsioximetría (HR y SpO2)
+└── web/                   # Dashboard web Flask/MQTT
+    ├── app.py             # Aplicación Flask principal
+    ├── MIPS.html          # Interfaz de usuario
+    ├── requirements.txt   # Dependencias Python
+    ├── static/            # CSS, JS e imágenes
+    └── tests/             # Pruebas unitarias
 ```
+
+---
 
 ## Limitaciones
 
 - No es un dispositivo médico. Los valores de temperatura, pulso y SpO2 no sirven para diagnóstico.
 - La SpO2 usa una aproximación lineal sin calibrar contra un oxímetro de referencia.
-- Los niveles UV son orientativos: la calibración se basó en estudios sobre el mismo hardware (ML8511) realizados en Los Angeles y Hong Kong.
+- Los niveles UV son orientativos: la calibración se basó en estudios con el mismo hardware (ML8511) realizados en Los Angeles y Hong Kong.
 - El LM35 debería calibrarse contra un termómetro de referencia. Si la placa no se alimenta a 5 V, ajustar `VREF_MV`.
-- El LED RGB se maneja con salidas digitales, por lo que solo muestra los ocho colores básicos.
+- El LED RGB solo muestra los ocho colores básicos (manejo con salidas digitales).
 - Requiere un Nano u otra placa con el pin analógico A7.
+
+---
+
+## Licencias y Referencias
+
+- Basado en librerías open-source: U8g2, SparkFun MAX3010x
+- Diseño inspirado en proyectos de wearables para monitoreo de signos vitales
