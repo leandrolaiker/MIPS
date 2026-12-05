@@ -19,8 +19,8 @@ MQTT_CLIENT_ID = os.getenv("MQTT_CLIENT_ID", "mips-armwrap").strip()
 MQTT_USERNAME = os.getenv("MQTT_USERNAME")
 MQTT_PASSWORD = os.getenv("MQTT_PASSWORD")
 PUBLISH_INTERVAL = float(os.getenv("MQTT_PUBLISH_INTERVAL", "2"))
-FLASK_HOST = os.getenv("FLASK_HOST", "127.0.0.1")
-FLASK_PORT = int(os.getenv("FLASK_PORT", "5000"))
+FLASK_HOST = os.getenv("FLASK_HOST", "0.0.0.0")
+FLASK_PORT = int(os.getenv("PORT", "5000"))
 
 
 def read_bool_setting(name, default):
@@ -166,6 +166,16 @@ def get_vitals():
         })
 
 
+@app.get("/health")
+def health():
+    with state_lock:
+        return jsonify({
+            "status": "ok",
+            "broker_state": broker_states["subscriber"],
+            "publisher_connected": broker_states["publisher"] == "connected",
+        })
+
+
 def create_mqtt_client(role):
     client = mqtt.Client(
         callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
@@ -290,8 +300,11 @@ def stop_services():
         publisher_thread.join(timeout=2)
 
 
+# Start MQTT services when running directly (e.g., python app.py)
+# When used with Gunicorn, services should be started separately or via startup hook
+start_services()
+
 if __name__ == "__main__":
-    start_services()
     try:
         app.run(
             host=FLASK_HOST,

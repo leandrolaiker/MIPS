@@ -1,0 +1,13 @@
+service:
+  name: mips-backend
+  env: python
+  rootDir: web
+  serviceType: web
+  envVars:
+    MQTT_HOST: "mqtts://broker.hivemq.cloud"
+    MQTT_PORT: "8883"
+    MQTT_USERNAME: "mips_reader"
+    MQTT_PASSWORD: "read-only"
+    PORT: "5000"
+    SIMULATOR_ENABLED: "true"
+  plan: free
